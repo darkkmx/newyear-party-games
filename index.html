@@ -41,6 +41,9 @@ input,textarea{font-family:inherit}
 .holes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.holes button{aspect-ratio:1;border-radius:50%;background:#222c55;font-size:48px;touch-action:manipulation}
 .stars{display:grid;grid-template-columns:repeat(5,1fr);min-height:200px;align-content:center;font-size:34px;text-align:center}.stars span{height:50px}.stars .mid{grid-column:1/-1}
 .timebtn{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.gbar{display:flex;align-items:center;gap:1vw;font-size:2vw;justify-content:center}.gbar button,.flip{background:#222c55;border-radius:1vw;padding:.3vw 1.4vw;font-size:1.8vw}
+.gboard{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw;margin-top:.6vw}.gcol{border:.25vw solid;border-radius:1vw;padding:.5vw;display:flex;flex-direction:column;gap:.35vw;text-align:center;font-size:1.7vw;font-weight:600}.gcol .chip{font-size:1.5vw;padding:.15vw .6vw}
+.gtag{border-radius:12px;padding:2px 10px;color:#fff;font-weight:600}
 .bar{height:10px;border-radius:6px;background:#222c55;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:100%}
 /* ---------- host (TV) ---------- */
 .h{height:100vh;padding:2.2vw 3vw;display:flex;flex-direction:column;overflow:hidden}
@@ -87,29 +90,59 @@ input,textarea{font-family:inherit}
 /* =====================================================================
    CONFIG  (แก้คำถามได้ที่นี่)
    ===================================================================== */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SB_URL = 'https://albvytarofqtxbtdjhlx.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsYnZ5dGFyb2ZxdHhidGRqaGx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MjAwNjYsImV4cCI6MjExMzQ5NjA2Nn0.FAS8B8X6B9xF7A-O1u_FSuphrOBVHix3pU2jq9_PooM';
 
-// เติมคำในช่องว่าง: q = ประโยค (____ คือช่องว่าง), a = คำตอบที่ยอมรับ (คำแรกคือคำเฉลย)
+// เติมคำในช่องว่าง: q = คำที่เว้นตัวอักษร (_), a = คำตอบที่ยอมรับ
 const QUIZ = [
-  {q:'ส่งท้ายปีเก่า ต้อนรับปี____', a:['ใหม่']},
-  {q:'คืนวันที่ 31 ธันวาคม คนนิยมจุด____ฉลองบนท้องฟ้า', a:['พลุ','ดอกไม้ไฟ']},
-  {q:'นับถอยหลังปีใหม่ เรียกว่า เคาท์____', a:['ดาวน์','ดาว','ดาน์ว','down']},
-  {q:'ปีใหม่ไทยตามประเพณี คือเทศกาล____', a:['สงกรานต์','วันสงกรานต์']},
-  {q:'แลกของขวัญในงานปีใหม่ด้วยการจับ____', a:['ฉลาก','สลาก']},
-  {q:'น้ำขึ้นให้รีบ____', a:['ตัก']},
-  {q:'ช้า ๆ ได้พร้าเล่ม____', a:['งาม']},
-  {q:'อย่าจับปลาสอง____', a:['มือ']},
-  {q:'วัวหายล้อม____', a:['คอก']},
-  {q:'ขี่ช้างจับ____', a:['ตั๊กแตน','ตั๊กกะแตน','ตักแตน']},
-  {q:'ฝน____ให้เป็นเข็ม', a:['ทั่ง']},
-  {q:'กบใน____', a:['กะลา','กะลาครอบ']},
-  {q:'สิบปากว่าไม่เท่าตา____', a:['เห็น']},
-  {q:'ตนเป็นที่พึ่งแห่ง____', a:['ตน']},
-  {q:'ความพยายามอยู่ที่ไหน ความ____อยู่ที่นั่น', a:['สำเร็จ']},
+  {q:"_ีให_่", a:["ปีใหม่"]},
+  {q:"เ_า_ำ", a:["เงาดำ"]},
+  {q:"_ัน_ี", a:["ฟันดี"]},
+  {q:"เ_็__ี", a:["เผ็ดดี"]},
+  {q:"_วยแ_ก", a:["หวยแดก"]},
+  {q:"_ีเ__็_", a:["สีเหม็น"]},
+  {q:"_า_ี", a:["กากี", "มานี"]},
+  {q:"เ_ียว_ี", a:["เขียวดี"]},
+  {q:"เ_ีย_ี", a:["เสียที"]},
+  {q:"ห_้า_ี", a:["หน้าที่"]},
+  {q:"ด_ก_อ_", a:["ดอกจอก"]},
+  {q:"_ู__วย", a:["ถูกหวย"]},
+  {q:"_วย_ร", a:["อวยพร"]},
+  {q:"__้าแ_้ง", a:["หน้าแข้ง"]},
+  {q:"ห__ย", a:["หลาย", "หยอย"]},
+  {q:"__่น", a:["อ่าน", "ม่าน"]},
+  {q:"ค_ย", a:["คอย", "คาย"]},
+  {q:"แส_ _ี", a:["แสงสี"]},
+  {q:"เ_็ด", a:["เผ็ด", "เป็ด", "เจ็ด"]},
+  {q:"_ีแ_ด", a:["สีแสด"]},
+  {q:"ห_ัง_ี", a:["หนังผี"]},
+  {q:"_ม_ำ", a:["ผมดำ"]},
+  {q:"_ี่แ_ง", a:["พี่แฟง"]},
+  {q:"แ__ก__รี่", a:["แกงกะหรี่"]},
+  {q:"ก_ล__ทศ_", a:["กาละเทศะ"]},
+  {q:"เ_ี่_น _ี", a:["เฆี่ยน ตี"]},
+  {q:"ท_นุ_น_ม", a:["ทะนุถนอม"]},
+  {q:"_มค_ย", a:["คมคาย"]},
+  {q:"_ะ_ห_ก", a:["กะโหลก"]},
+  {q:"_ี่__ส", a:["พี่บาส"]},
+  {q:"_ลิ_ิก", a:["คลินิก"]},
+  {q:"ลู___ย", a:["ลูกเขย"]},
+  {q:"_ำไ_", a:["ลำไย", "กำไร"]},
+  {q:"ส_ั_ดี", a:["สวัสดี"]},
+  {q:"ใ_", a:["ใจ"]},
+  {q:"อ_ยิ้_", a:["อมยิ้ม"]},
+  {q:"แส__ีจริงๆ", a:["แสนดีจริงๆ"]},
+  {q:"_อ_กัน", a:["ชอบกัน", "นอนกัน", "งอนกัน"]},
+  {q:"_ะคะ", a:["นะคะ"]},
+  {q:"_ี่ต_ง", a:["พี่ตอง"]},
+  {q:"_ิด_ึง", a:["นิดนึง"]},
+  {q:"คนเ_ี้ย", a:["คนเตี้ย"]},
+  {q:"งัวเ_ีย", a:["งัวเงีย"]},
+  {q:"ท__มั_", a:["ทอดมัน"]},
+  {q:"อีเ_ีย", a:["อีเกีย"]}
 ];
-const norm=t=>String(t||'').normalize('NFC').toLowerCase().replace(/\u0e4d\u0e32/g,'\u0e33').replace(/[\s.\u200b]/g,'');
+const norm=t=>String(t||'').normalize('NFC').toLowerCase().replace(/\u0e4d\u0e32/g,'\u0e33').replace(/เเ/g,'แ').replace(/[\s.\u200b]/g,'');
 const right=(r,t)=>QUIZ[r].a.some(x=>norm(x)===norm(t));
 const MAJ = [
   {q:'ปีใหม่นี้ คนส่วนใหญ่ในห้องจะตั้งเป้าหมายเรื่องอะไรมากที่สุด?', o:['การเรียน/สอบ','สุขภาพ/ออกกำลังกาย','เก็บเงิน','ความรัก']},
@@ -153,7 +186,7 @@ const HIDE_AT = 3500;     // ซ่อนตัวเลขหลังผ่า
 const TAP_SECS = 10;
 const ORDER = ['quiz','who','timing','majority'];
 const GAMES = {
-  quiz:{emoji:'📝',title:'เติมคำในช่องว่าง',rules:['พิมพ์คำที่หายไปบนมือถือ ตอบถูกและไวได้คะแนนมาก','15 ข้อ ข้อละ 25 วินาที']},
+  quiz:{emoji:'📝',title:'เติมคำในช่องว่าง',rules:['พิมพ์คำที่หายไปบนมือถือ ตอบถูกและไวได้คะแนนมาก','45 ข้อ ข้อละ 25 วินาที · พิมพ์คำเต็ม']},
   who:{emoji:'🕵️',title:'ใครเขียนเอ่ย',rules:['เล่น 3 รอบ แต่ละรอบทุกคนพิมพ์เรื่องลับใหม่ของตัวเอง','แล้วทายว่าเป็นของใคร · ทายถูกได้คะแนน · คนเขียนยิ่งถูกทายผิดยิ่งได้คะแนน']},
   timing:{emoji:'⏱️',title:'ด่านวัดฝีมือ',rules:['15 เกมย่อย: จังหวะ ความไว สายตา สมอง และความจำ','เกมย่อยละสูงสุด 300 คะแนน']},
   majority:{emoji:'🤝',title:'ทายใจเพื่อน',rules:['เลือกคำตอบที่คิดว่าเพื่อนส่วนใหญ่จะเลือก','อยู่ฝั่งเสียงข้างมาก = ได้คะแนน']},
@@ -171,7 +204,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SHAPES=['▲','◆','●','■'];
 const LET=['A','B','C','D'];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-let room=null, S={phase:'lobby',seq:0}, players=[], ANS=[], PTS=[], busy=false;
+let grouping=false, showPeople=false, room=null, S={phase:'lobby',seq:0}, players=[], ANS=[], PTS=[], busy=false;
 const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
 const totals=()=>{const m={};players.forEach(p=>m[p.id]=0);PTS.forEach(r=>{if(r.player_id in m)m[r.player_id]+=r.pts});return m};
 const ranking=()=>{const t=totals();return players.map(p=>({...p,total:t[p.id]||0})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name))};
@@ -190,6 +223,22 @@ function tmResult(r,a){
   return [-v,v+' แต้ม'];
 }
 
+/* ---------- กลุ่ม (เก็บใน state ของห้อง: ng = จำนวนกลุ่ม, groups = {playerId: เลขกลุ่ม}) ---------- */
+const GCOL=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#84cc16'];
+const nG=()=>S.ng||4;
+const grpOf=id=>(S.groups||{})[id];
+function fillGroups(cur){ // คนที่ยังไม่มีกลุ่ม ให้ลงกลุ่มที่คนน้อยที่สุด
+  const g={},n=nG(),size=Array(n).fill(0);
+  players.forEach(p=>{const x=(cur||{})[p.id];if(x!=null&&x<n){g[p.id]=x;size[x]++}});
+  players.forEach(p=>{if(g[p.id]==null){const x=size.indexOf(Math.min(...size));g[p.id]=x;size[x]++}});
+  return g;
+}
+function groupRanking(){ // คะแนนกลุ่ม = เฉลี่ยต่อคน เพื่อให้กลุ่มที่คนมากกว่าไม่ได้เปรียบ
+  const t=totals();
+  return Array.from({length:nG()},(_,i)=>{const m=players.filter(p=>grpOf(p.id)===i);
+    return {i,n:m.length,avg:m.length?Math.round(m.reduce((s,p)=>s+(t[p.id]||0),0)/m.length):0}}).filter(x=>x.n).sort((a,b)=>b.avg-a.avg||a.i-b.i);
+}
+
 /* ---------- scoring (ใช้ร่วมกัน: host เป็นคนคำนวณแล้วเขียนลง points) ---------- */
 async function allPoints(){
   let out=[];
@@ -203,7 +252,7 @@ function scoreRound(g,r,ans,S){
   const by={};ans.forEach(a=>by[a.player_id]=a);
   const out={};players.forEach(p=>out[p.id]=0);
   if(g==='quiz'){
-    ans.forEach(a=>{if(right(r,a.value.t))out[a.player_id]=200+Math.round(200*Math.max(0,1-(a.ms||DUR.quiz)/DUR.quiz))});
+    ans.forEach(a=>{if(right(r,a.value.t))out[a.player_id]=70+Math.round(60*Math.max(0,1-(a.ms||DUR.quiz)/DUR.quiz))});
   }else if(g==='majority'){
     const c=[0,0,0,0];ans.forEach(a=>c[a.value.i]++);const mx=Math.max(...c);
     if(mx>0)ans.forEach(a=>{if(c[a.value.i]===mx)out[a.player_id]=300});
@@ -257,6 +306,7 @@ function subscribe(){
 async function go(patch){
   S={...S,...patch,seq:(S.seq||0)+1};
   if(!('t0' in patch))S.t0=Date.now();
+  S.ng=nG();S.groups=fillGroups(S.groups);
   await sb.from('rooms').update({state:S,updated_at:new Date().toISOString()}).eq('code',room);
   await pull();renderHost();
 }
@@ -270,11 +320,12 @@ async function pull(light){
     allPoints()]);
   const oldN=players.length;
   if(a.data)players=a.data;if(b.data)ANS=b.data;if(c.data)PTS=c.data;
+  if(S.phase==='lobby'&&!grouping&&players.some(p=>grpOf(p.id)==null)){grouping=true;try{await go({})}finally{grouping=false}return}
   if(S.phase==='lobby'&&players.length!==oldN)renderHost();else updateHost();
 }
 function updateHost(){
   const c=$('#cnt');if(c)c.textContent=`ตอบแล้ว ${ANS.length} / ${players.length}`;
-  const ch=$('#chips');if(ch&&S.phase==='lobby'){ch.innerHTML=players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('');const n=$('#pn');if(n)n.textContent=players.length}
+  const ch=$('#chips');if(ch&&S.phase==='lobby'){ch.innerHTML=groupBoard();const n=$('#pn');if(n)n.textContent=players.length}
 }
 function hostTick(){
   if(S.phase!=='game'||S.step!=='q'||busy)return;
@@ -374,9 +425,22 @@ function renderHost(){
 function lobbyView(el){
   const url=location.origin+location.pathname.replace(/index\.html$/,'')+'?r='+room;
   el.innerHTML=frame(`<div class="lobby"><div class="codebox"><div class="sub">สแกนเพื่อเข้าเล่น</div><div id="qr"></div><div class="sub">หรือใส่รหัสห้อง</div><div class="code">${room}</div></div>
-    <div><div class="sub" style="margin-bottom:1.5vw">เข้าร่วมแล้ว <b id="pn">${players.length}</b> คน</div><div class="chips" id="chips">${players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('')}</div></div></div>
+    <div><div class="sub" style="margin-bottom:1.5vw">เข้าร่วมแล้ว <b id="pn">${players.length}</b> คน</div><div class="gbar"><span>จำนวนกลุ่ม</span><button onclick="this.blur();setGroups(-1)">−</button><b>${nG()}</b><button onclick="this.blur();setGroups(1)">+</button><button onclick="this.blur();shuffleGroups()">🎲 สุ่มกลุ่มใหม่</button></div>
+    <div class="sub" style="font-size:1.3vw">กดที่ชื่อเพื่อย้ายไปกลุ่มถัดไป</div><div class="gboard" id="chips">${groupBoard()}</div></div></div>
     <div class="sub" style="font-size:1.5vw">${esc(url)} · <a href="#" style="color:var(--mute)" onclick="freshRoom();return false">สร้างห้องใหม่</a></div>`);
   if(window.QRCode)new QRCode($('#qr'),{text:url,width:Math.round(innerWidth*0.2),height:Math.round(innerWidth*0.2),correctLevel:QRCode.CorrectLevel.M});
+}
+function groupBoard(){
+  return Array.from({length:nG()},(_,i)=>{const m=players.filter(p=>grpOf(p.id)===i);
+    return `<div class="gcol" style="border-color:${GCOL[i]}"><div style="color:${GCOL[i]}">กลุ่ม ${i+1} (${m.length})</div>${m.map(p=>`<button class="chip" onclick="moveGroup('${p.id}')">${esc(p.name)}</button>`).join('')}</div>`}).join('');
+}
+async function setGroups(d){const n=Math.min(8,Math.max(2,nG()+d));if(n===nG())return;S.ng=n;await go({groups:shuffledGroups()})}
+function shuffledGroups(){const g={};shuffle(players.map(p=>p.id)).forEach((id,i)=>g[id]=i%nG());return g}
+async function shuffleGroups(){await go({groups:shuffledGroups()})}
+async function moveGroup(id){await go({groups:{...(S.groups||{}),[id]:((grpOf(id)||0)+1)%nG()}})}
+function groupHtml(){
+  const R=groupRanking(),mx=Math.max(1,...R.map(x=>x.avg));
+  return `<div class="lb">${R.map((x,k)=>`<div class="row" style="font-size:2.6vw"><span>${k+1}</span><span style="color:${GCOL[x.i]};font-weight:800">กลุ่ม ${x.i+1} <small class="mute">${x.n} คน</small></span><span class="t" style="height:2.6vw"><i style="width:${100*x.avg/mx}%;background:${GCOL[x.i]}"></i></span><span class="v">${x.avg}</span></div>`).join('')}</div>`;
 }
 const tbar='<div class="tbar"><i id="tb"></i></div>';
 const cntEl=`<div class="sub" id="cnt">ตอบแล้ว ${0} / ${0}</div>`;
@@ -385,13 +449,13 @@ function optsHtml(opts,mode,counts,win){
     let cls='o c'+i;if(mode==='rev'){cls+=(win.includes(i)?' win':' dim')}
     return `<div class="${cls}">${SHAPES[i]} ${esc(t)}${counts?`<b>${counts[i]}</b>`:''}</div>`}).join('')}</div>`;
 }
-const blank=(q,w)=>esc(q).replace('____',w?`<u style="color:var(--gold)">${esc(w)}</u>`:'______');
+const blank=q=>esc(q).replace(/_(?=_)/g,'_\u2009');
 function quizView(el){
   const Q=QUIZ[S.round],hd=`ข้อ ${S.round+1}/${QUIZ.length}`;
-  if(S.step==='q')el.innerHTML=frame(`${tbar}<div class="q">${blank(Q.q)}</div><div class="sub">พิมพ์คำตอบบนมือถือ</div>${cntEl}`,hd);
+  if(S.step==='q')el.innerHTML=frame(`${tbar}<div class="q" style="font-size:9vw">${blank(Q.q)}</div><div class="sub">พิมพ์คำเต็มบนมือถือ</div>${cntEl}`,hd);
   else{
     const ok=ANS.filter(a=>right(S.round,a.value.t)).sort((a,b)=>a.ms-b.ms);
-    el.innerHTML=frame(`<div class="q">${blank(Q.q,Q.a[0])}</div><div class="sub">${ok.length?`⚡ เร็วที่สุด: <b style="color:var(--gold)">${esc(nameOf(ok[0].player_id))}</b> (${sec(ok[0].ms)} วิ)`:'ไม่มีใครตอบถูกเลย!'} · ตอบถูก ${ok.length} คน</div>`,hd);
+    el.innerHTML=frame(`<div class="sub" style="font-size:3.5vw">${blank(Q.q)}</div><div class="q" style="font-size:7vw;color:var(--gold)">${esc(Q.a.join(' / '))}</div><div class="sub">${ok.length?`⚡ เร็วที่สุด: <b style="color:var(--gold)">${esc(nameOf(ok[0].player_id))}</b> (${sec(ok[0].ms)} วิ)`:'ไม่มีใครตอบถูกเลย!'} · ตอบถูก ${ok.length} คน</div>`,hd);
   }
   updateHost();
 }
@@ -425,18 +489,24 @@ function lbHtml(n,gameKey){
   return `<div class="lb">${R.map((p,i)=>`<div class="row"><span>${i+1}</span><span>${esc(p.name)}</span><span class="t"><i style="width:${100*p.total/mx}%"></i></span><span class="v">${p.total}${gameKey?` <span class="gain">+${gain[p.id]||0}</span>`:''}</span></div>`).join('')}</div>`;
 }
 function scoresView(el){
-  el.innerHTML=frame(`<h1>🏆 อันดับหลังจบเกม</h1>${lbHtml(10,S.game)}`,'สรุปคะแนน');
+  const top=ranking().slice(0,5);
+  el.innerHTML=frame(`<h1 style="font-size:4vw">🏆 คะแนนกลุ่มหลังจบเกม</h1>${groupHtml()}<div class="sub" style="font-size:1.7vw">คะแนนกลุ่ม = เฉลี่ยต่อคน</div>
+    <div class="chips">${top.map((p,i)=>`<span class="chip">${i+1}. ${esc(p.name)} · ${p.total}</span>`).join('')}</div>`,'สรุปคะแนน');
 }
+function togglePeople(){showPeople=!showPeople;renderHost()}
 function finalView(el){
+  const flip=`<div style="text-align:center"><button class="flip" onclick="this.blur();togglePeople()">${showPeople?'🏆 ดูผลกลุ่ม':'👤 ดูผลรายบุคคล'}</button></div>`;
+  if(!showPeople){const w=groupRanking()[0];
+    return el.innerHTML=frame(`<h1>🎆 สุขสันต์ปีใหม่ 2027 🎆</h1><div class="q">${w?`🥇 ผู้ชนะคือ <span style="color:${GCOL[w.i]}">กลุ่ม ${w.i+1}</span>`:''}</div>${groupHtml()}<div class="sub" style="font-size:1.6vw">คะแนนกลุ่ม = เฉลี่ยต่อคน</div>${flip}`,'ผลกลุ่ม')}
   const R=ranking(),top=R.slice(0,3),col=['#ffc83d','#d5dbe8','#d08a4b'],h=[100,75,60];
   const order=[1,0,2].filter(i=>top[i]);
   const per={};PTS.forEach(r=>{per[r.player_id]=per[r.player_id]||{};per[r.player_id][r.game]=(per[r.player_id][r.game]||0)+r.pts});
   const half=Math.ceil(R.length/2);
-  const rowH=(p,i)=>`<div class="r"><span>${i+1}</span><span>${esc(p.name)}</span>${ORDER.map(g=>`<span>${(per[p.id]||{})[g]||0}</span>`).join('')}<span><b>${p.total}</b></span></div>`;
+  const rowH=(p,i)=>`<div class="r"><span>${i+1}</span><span>${grpOf(p.id)!=null?`<i style="color:${GCOL[grpOf(p.id)]}">●</i> `:''}${esc(p.name)}</span>${ORDER.map(g=>`<span>${(per[p.id]||{})[g]||0}</span>`).join('')}<span><b>${p.total}</b></span></div>`;
   el.innerHTML=frame(`<h1>🎆 สุขสันต์ปีใหม่ 2027 🎆</h1>
     <div class="pod">${order.map(i=>`<div style="background:${col[i]};height:${h[i]}%;color:#201800"><div class="n">${['🥇','🥈','🥉'][i]}</div>${esc(top[i].name)}<div class="n">${top[i].total} คะแนน</div></div>`).join('')}</div>
     <div class="tbl"><div><div class="r" style="color:var(--mute)"><span>#</span><span>ชื่อ</span><span>เติมคำ</span><span>ใคร</span><span>จังหวะ</span><span>ทายใจ</span><span>รวม</span></div>${R.slice(0,half).map((p,i)=>rowH(p,i)).join('')}</div>
-    <div><div class="r" style="color:var(--mute)"><span>#</span><span>ชื่อ</span><span>เติมคำ</span><span>ใคร</span><span>จังหวะ</span><span>ทายใจ</span><span>รวม</span></div>${R.slice(half).map((p,i)=>rowH(p,i+half)).join('')}</div></div>`,'ผลสรุป');
+    <div><div class="r" style="color:var(--mute)"><span>#</span><span>ชื่อ</span><span>เติมคำ</span><span>ใคร</span><span>จังหวะ</span><span>ทายใจ</span><span>รวม</span></div>${R.slice(half).map((p,i)=>rowH(p,i+half)).join('')}</div></div>${flip}`,'ผลรายบุคคล');
 }
 
 /* =====================================================================
@@ -495,7 +565,8 @@ async function submit(game,round,value,ms,overwrite){
 function myTotal(){return PTS.filter(p=>p.player_id===me.id).reduce((s,p)=>s+p.pts,0)}
 function myRank(){const r=ranking();return r.findIndex(p=>p.id===me.id)+1}
 function pframe(inner){
-  return `<div class="p"><div class="top"><span>${esc(me.name)}</span><span class="pts">${myTotal()} แต้ม · อันดับ ${myRank()}/${players.length}</span></div><div class="body">${inner}</div></div>`;
+  const g=grpOf(me.id);
+  return `<div class="p"><div class="top"><span>${g!=null?`<span class="gtag" style="background:${GCOL[g]}">กลุ่ม ${g+1}</span> `:''}${esc(me.name)}</span><span class="pts">${myTotal()} แต้ม · อันดับ ${myRank()}/${players.length}</span></div><div class="body">${inner}</div></div>`;
 }
 window.leaveRoom=()=>{ls('me',null);location.href=location.pathname};
 let waits=[];
@@ -504,8 +575,8 @@ const later=(f,ms)=>waits.push(setTimeout(f,ms));
 function renderPlayer(){
   stopLoop();
   const el=$('#app'),g=S.game,r=S.round||0;
-  if(S.phase==='lobby')return el.innerHTML=pframe('<div class="big">👋</div><div class="mid">เข้าห้องแล้ว!<br>รอพิธีกรเริ่มเกมนะ</div>');
-  if(S.phase==='final'){const rk=myRank();return el.innerHTML=pframe(`<div class="big">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':'🎉'}</div><div class="mid">จบเกมแล้ว!<br>คุณได้ <b class="pts">${myTotal()}</b> แต้ม<br>อันดับ ${rk} จาก ${players.length}</div><div class="mid">สุขสันต์วันปีใหม่ 🎆</div><button class="pbtn" onclick="leaveRoom()">เข้าห้องอื่น</button>`)}
+  if(S.phase==='lobby')return el.innerHTML=pframe(`<div class="big">👋</div><div class="mid">เข้าห้องแล้ว!<br>รอพิธีกรเริ่มเกมนะ</div>${grpOf(me.id)!=null?`<div class="big" style="color:${GCOL[grpOf(me.id)]}">กลุ่ม ${grpOf(me.id)+1}</div>`:''}`);
+  if(S.phase==='final'){const rk=myRank();return el.innerHTML=pframe(`<div class="big">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':'🎉'}</div><div class="mid">จบเกมแล้ว!<br>คุณได้ <b class="pts">${myTotal()}</b> แต้ม<br>อันดับ ${rk} จาก ${players.length}<br>กลุ่มของคุณได้อันดับ <b class="pts">${groupRanking().findIndex(x=>x.i===grpOf(me.id))+1}</b></div><div class="mid">สุขสันต์วันปีใหม่ 🎆</div><button class="pbtn" onclick="leaveRoom()">เข้าห้องอื่น</button>`)}
   if(S.step==='intro'){const gm=GAMES[g];return el.innerHTML=pframe(`<div class="big">${gm.emoji}</div><h1 style="text-align:center">${gm.title}</h1>${gm.rules.map(x=>`<div class="mid mute">${esc(x)}</div>`).join('')}`)}
   if(S.step==='scores')return el.innerHTML=pframe(`<div class="big">📊</div><div class="mid">ดูคะแนนบนจอทีวี<br>คุณอยู่อันดับ <b class="pts">${myRank()}</b></div>`);
   if(g==='quiz')return pQuiz(el,r);
@@ -531,13 +602,13 @@ function pQuiz(el,r){
   if(S.step==='q'){
     if(myAns[k])return el.innerHTML=pframe('<div class="big">✔</div><div class="mid">ส่งคำตอบแล้ว<br>รอเพื่อน ๆ นะ</div>');
     if(Date.now()-lt0>DUR.quiz+1500)return el.innerHTML=pframe('<div class="big">⌛</div><div class="mid">หมดเวลาแล้ว</div>');
-    el.innerHTML=pframe(`<div class="bar"><i id="pb"></i></div><div class="mid"><b>${blank(Q.q)}</b></div><input id="fa" maxlength="30" autocomplete="off" placeholder="พิมพ์คำที่หายไป"><button class="pbtn" onclick="qa()">ส่งคำตอบ</button>`);
+    el.innerHTML=pframe(`<div class="bar"><i id="pb"></i></div><div class="big" style="font-size:44px">${blank(Q.q)}</div><input id="fa" maxlength="30" autocomplete="off" placeholder="พิมพ์คำเต็ม"><button class="pbtn" onclick="qa()">ส่งคำตอบ</button>`);
     $('#fa').onkeydown=e=>{if(e.key==='Enter')qa()};
     timeBar(DUR.quiz);
     later(()=>qa(),Math.max(0,DUR.quiz-1000-(Date.now()-lt0))); // ส่งคำที่พิมพ์ค้างไว้ให้ก่อนหมดเวลา
     return;
   }
-  getMy('quiz',r).then(a=>{const ok=a&&right(r,a.value.t);el.innerHTML=pframe(a?revBox(ok,ok?'ถูกต้อง!':'ไม่ถูก คำตอบคือ '+esc(Q.a[0]),'quiz',r):revBox(false,'ไม่ได้ตอบ คำตอบคือ '+esc(Q.a[0]),'quiz',r))});
+  getMy('quiz',r).then(a=>{const ok=a&&right(r,a.value.t);el.innerHTML=pframe(a?revBox(ok,ok?'ถูกต้อง!':'ไม่ถูก คำตอบคือ '+esc(Q.a.join(' / ')),'quiz',r):revBox(false,'ไม่ได้ตอบ คำตอบคือ '+esc(Q.a.join(' / ')),'quiz',r))});
 }
 async function getMy(game,r){const {data}=await sb.from('answers').select('*').eq('player_id',me.id).eq('game',game).eq('round',r).maybeSingle();return data}
 window.qa=async()=>{const x=$('#fa'),t=x&&x.value.trim();if(!t||S.game!=='quiz'||S.step!=='q')return;await submit('quiz',S.round,{t},Date.now()-lt0);renderPlayer()};
