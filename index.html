@@ -62,6 +62,7 @@ input,textarea{font-family:inherit}
 .pod{display:flex;align-items:flex-end;justify-content:center;gap:2vw;height:30vw}
 .pod div{width:20vw;border-radius:1.5vw 1.5vw 0 0;text-align:center;padding-top:1.5vw;font-size:2.6vw;font-weight:800}
 .pod .n{font-size:1.8vw;font-weight:400;color:#000a}
+.again{display:flex;gap:1.5vw;justify-content:center}.again button{background:#222c55;padding:.6vw 2vw;border-radius:1vw;font-size:1.8vw}
 .tbl{display:grid;grid-template-columns:1fr 1fr;gap:0 3vw;width:92vw;margin:0 auto;font-size:1.35vw}
 .tbl div.r{display:grid;grid-template-columns:2vw 1fr 5vw 5vw 5vw 5vw 5.5vw;gap:.4vw;padding:.15vw 0;border-bottom:1px solid #222c55}
 .tbl .r span:nth-child(n+3){text-align:right}
@@ -252,6 +253,18 @@ function nextGame(){
   return go({phase:'final',step:'final'});
 }
 
+async function replay(){
+  if(busy)return;busy=true;
+  try{
+    const a=await sb.from('answers').delete().eq('room_code',room);
+    const b=await sb.from('points').delete().eq('room_code',room);
+    if(a.error||b.error)return alert('ล้างคะแนนไม่สำเร็จ ลองอีกครั้ง');
+    ANS=[];PTS=[];
+    await go({phase:'lobby',step:'lobby',game:null,round:0,data:{}});
+  }finally{busy=false}
+}
+function freshRoom(){ls('host_room',null);location.reload()}
+
 /* ---------- host views ---------- */
 function frame(inner,hdr){
   const gm=S.phase==='game'&&GAMES[S.game];
@@ -343,7 +356,8 @@ function finalView(el){
   el.innerHTML=frame(`<h1>🎆 สุขสันต์ปีใหม่ 2027 🎆</h1>
     <div class="pod">${order.map(i=>`<div style="background:${col[i]};height:${h[i]}%;color:#201800"><div class="n">${['🥇','🥈','🥉'][i]}</div>${esc(top[i].name)}<div class="n">${top[i].total} คะแนน</div></div>`).join('')}</div>
     <div class="tbl"><div><div class="r" style="color:var(--mute)"><span>#</span><span>ชื่อ</span><span>ควิซ</span><span>ใคร</span><span>จังหวะ</span><span>ทายใจ</span><span>รวม</span></div>${R.slice(0,half).map((p,i)=>rowH(p,i)).join('')}</div>
-    <div><div class="r" style="color:var(--mute)"><span>#</span><span>ชื่อ</span><span>ควิซ</span><span>ใคร</span><span>จังหวะ</span><span>ทายใจ</span><span>รวม</span></div>${R.slice(half).map((p,i)=>rowH(p,i+half)).join('')}</div></div>`,'ผลสรุป');
+    <div><div class="r" style="color:var(--mute)"><span>#</span><span>ชื่อ</span><span>ควิซ</span><span>ใคร</span><span>จังหวะ</span><span>ทายใจ</span><span>รวม</span></div>${R.slice(half).map((p,i)=>rowH(p,i+half)).join('')}</div></div>
+    <div class="again"><button onclick="replay()">🔁 เล่นอีกรอบ (ผู้เล่นเดิม)</button><button onclick="freshRoom()">🆕 ห้องใหม่</button></div>`,'ผลสรุป');
 }
 
 /* =====================================================================
@@ -351,7 +365,7 @@ function finalView(el){
    ===================================================================== */
 let me=null, lt0=0, lastSeq=-1, myAns={}, myPts=[], loopT=null;
 async function playerStart(){
-  const saved=ls('me');if(saved){try{const m=JSON.parse(saved);const {data}=await sb.from('players').select('*').eq('id',m.id).maybeSingle();if(data){me=data;room=data.room_code}}catch(e){}}
+  const saved=ls('me');if(saved){try{const m=JSON.parse(saved);const {data}=await sb.from('players').select('*').eq('id',m.id).maybeSingle();const r=new URLSearchParams(location.search).get('r');if(data&&(!r||r===data.room_code)){me=data;room=data.room_code}}catch(e){}}
   if(!me)return joinView();
   await enter();
 }
@@ -373,7 +387,7 @@ async function join(){
   let nm=name,k=2;const used=(ex||[]).map(x=>x.name);while(used.includes(nm))nm=name+' '+(k++);
   const {data,error}=await sb.from('players').insert({room_code:code,name:nm}).select().single();
   if(error)return joinView('เข้าห้องไม่สำเร็จ ลองใหม่');
-  me=data;room=code;ls('me',JSON.stringify({id:me.id}));await enter();
+  me=data;room=code;ls('me',JSON.stringify({id:me.id}));history.replaceState(null,'','?r='+code);await enter();
 }
 async function enter(){
   const {data}=await sb.from('rooms').select('state').eq('code',room).single();
@@ -404,12 +418,13 @@ function myRank(){const r=ranking();return r.findIndex(p=>p.id===me.id)+1}
 function pframe(inner){
   return `<div class="p"><div class="top"><span>${esc(me.name)}</span><span class="pts">${myTotal()} แต้ม · อันดับ ${myRank()}/${players.length}</span></div><div class="body">${inner}</div></div>`;
 }
+window.leaveRoom=()=>{ls('me',null);location.href=location.pathname};
 function stopLoop(){if(loopT){clearInterval(loopT);loopT=null}}
 function renderPlayer(){
   stopLoop();
   const el=$('#app'),g=S.game,r=S.round||0;
   if(S.phase==='lobby')return el.innerHTML=pframe('<div class="big">👋</div><div class="mid">เข้าห้องแล้ว!<br>รอพิธีกรเริ่มเกมนะ</div>');
-  if(S.phase==='final'){const rk=myRank();return el.innerHTML=pframe(`<div class="big">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':'🎉'}</div><div class="mid">จบเกมแล้ว!<br>คุณได้ <b class="pts">${myTotal()}</b> แต้ม<br>อันดับ ${rk} จาก ${players.length}</div><div class="mid">สุขสันต์วันปีใหม่ 🎆</div>`)}
+  if(S.phase==='final'){const rk=myRank();return el.innerHTML=pframe(`<div class="big">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':'🎉'}</div><div class="mid">จบเกมแล้ว!<br>คุณได้ <b class="pts">${myTotal()}</b> แต้ม<br>อันดับ ${rk} จาก ${players.length}</div><div class="mid">สุขสันต์วันปีใหม่ 🎆</div><button class="pbtn" onclick="leaveRoom()">เข้าห้องอื่น</button>`)}
   if(S.step==='intro'){const gm=GAMES[g];return el.innerHTML=pframe(`<div class="big">${gm.emoji}</div><h1 style="text-align:center">${gm.title}</h1>${gm.rules.map(x=>`<div class="mid mute">${esc(x)}</div>`).join('')}`)}
   if(S.step==='scores')return el.innerHTML=pframe(`<div class="big">📊</div><div class="mid">ดูคะแนนบนจอทีวี<br>คุณอยู่อันดับ <b class="pts">${myRank()}</b></div>`);
   if(g==='quiz')return pQuiz(el,r);
