@@ -33,6 +33,11 @@ input,textarea{font-family:inherit}
 .pts{color:var(--gold)}
 .tapbtn{height:46vh;border-radius:28px;background:var(--c1);font-size:44px;font-weight:800;user-select:none;touch-action:manipulation}
 .timebtn{height:40vh;border-radius:50%;aspect-ratio:1;align-self:center;background:var(--c0);font-size:34px;font-weight:800;touch-action:manipulation}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.nums button{aspect-ratio:1;border-radius:14px;background:#222c55;font-size:26px;font-weight:600;touch-action:manipulation}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pads button{height:20vh;border-radius:20px;font-size:44px;opacity:.35;touch-action:manipulation}.pads button.on{opacity:1}
+.pads .c0{background:var(--c0)}.pads .c1{background:var(--c1)}.pads .c2{background:var(--c2)}.pads .c3{background:var(--c3)}
+.names button{touch-action:manipulation}
+.track{position:relative;height:56px;border-radius:14px;background:#222c55;margin:0 8px}.track s{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--c3)}.track i{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;background:var(--gold)}
 .bar{height:10px;border-radius:6px;background:#222c55;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:100%}
 /* ---------- host (TV) ---------- */
 .h{height:100vh;padding:2.2vw 3vw;display:flex;flex-direction:column;overflow:hidden}
@@ -95,8 +100,23 @@ const MAJ = [
   {q:'ถ้าได้เงิน 1,000 บาทวันนี้ คนส่วนใหญ่จะเอาไปทำอะไร?', o:['กินของอร่อย','ซื้อเกม/ของสะสม','เก็บออม','ซื้อเสื้อผ้า']},
   {q:'ตอนเคาท์ดาวน์เที่ยงคืน คนส่วนใหญ่จะทำอะไร?', o:['เล่นมือถือ','ดูพลุ','อยู่กับเพื่อน/ครอบครัว','หลับไปแล้ว']},
   {q:'ปี 2027 คนส่วนใหญ่อยากได้อะไรมากที่สุด?', o:['เกรดดี ๆ','ได้ไปเที่ยว','มีแฟน','ได้นอนเยอะ ๆ']},
+  {q:'ถ้าหยุดยาวปีใหม่ คนส่วนใหญ่อยากไปที่ไหน?', o:['ทะเล','ภูเขา','ต่างประเทศ','นอนอยู่บ้าน']},
+  {q:'อาหารที่ขาดไม่ได้ในปาร์ตี้ปีใหม่ คนส่วนใหญ่จะเลือกอะไร?', o:['หมูกระทะ','พิซซ่า','ซีฟู้ด','เค้ก/ของหวาน']},
+  {q:'ของขวัญจับฉลากที่คนส่วนใหญ่อยากได้ที่สุดคืออะไร?', o:['เงินสด/อั่งเปา','หูฟัง','ตุ๊กตา/หมอน','ขนมกล่องใหญ่']},
+  {q:'ถ้าขอพรได้ 1 ข้อ คนส่วนใหญ่จะขออะไร?', o:['รวย ๆ','สุขภาพแข็งแรง','สอบติดที่หวัง','ครอบครัวมีความสุข']},
 ];
 const WHO_MAX = 8;        // จำนวนข้อสูงสุดของเกม "ใครเขียนเอ่ย"
+// เกมย่อยของเกมที่ 3 (play = เวลาเล่น, มิลลิวินาที)
+const TM = [
+  {e:'⏱️',n:'กดให้ตรง 7.00',d:'ตัวเลขจะหายไปกลางทาง ใช้จังหวะในใจ!',play:9000},
+  {e:'👆',n:'รัวแตะ',d:'แตะปุ่มให้ได้มากที่สุดใน 10 วินาที',play:10000},
+  {e:'🚦',n:'ไฟเขียวไฟแดง',d:'รอจนปุ่มเป็นสีเขียวแล้วกดให้ไวที่สุด กดก่อนได้ 0 คะแนน!',play:10000},
+  {e:'🎯',n:'หยุดให้ตรงกลาง',d:'กดหยุดตอนเข็มวิ่งมาตรงกลางพอดี กดได้ครั้งเดียว',play:12000},
+  {e:'🔢',n:'ไล่เลข 1-16',d:'แตะตัวเลขเรียงจาก 1 ถึง 16 ให้เร็วที่สุด',play:25000},
+  {e:'🎨',n:'สีหลอกตา',d:'เลือก "สีของตัวอักษร" ไม่ใช่คำที่อ่าน! ตอบผิดโดนหัก',play:20000},
+  {e:'➕',n:'คิดเลขเร็ว',d:'ตอบให้ถูกมากที่สุด ตอบผิดโดนหัก',play:25000},
+  {e:'🧠',n:'จำลำดับสี',d:'ดูสีที่กะพริบ แล้วกดตามลำดับ ยาวขึ้นเรื่อย ๆ ผิดครั้งเดียวจบ',play:35000},
+];
 const TARGET = 7000;      // เกมนับถอยหลัง: ให้กดที่ 7.00 วินาที
 const HIDE_AT = 3500;     // ซ่อนตัวเลขหลังผ่านไป 3.5 วินาที
 const TAP_SECS = 10;
@@ -104,12 +124,12 @@ const ORDER = ['quiz','who','timing','majority'];
 const GAMES = {
   quiz:{emoji:'🧠',title:'ควิซส่งท้ายปี',rules:['ตอบถูกได้คะแนน ตอบไวได้โบนัส','มีเวลาข้อละ 15 วินาที']},
   who:{emoji:'🕵️',title:'ใครเขียนเอ่ย',rules:['ทุกคนพิมพ์เรื่องลับของตัวเองที่เพื่อนยังไม่รู้','แล้วทายว่าเป็นของใคร · ทายถูกได้คะแนน · คนเขียนยิ่งถูกทายผิดยิ่งได้คะแนน']},
-  timing:{emoji:'⏱️',title:'จับจังหวะ & รัวแตะ',rules:['รอบ 1: กดให้ตรง 7.00 วินาที (ตัวเลขจะหายไปกลางทาง!)','รอบ 2: รัวแตะให้ได้มากที่สุดใน 10 วินาที']},
+  timing:{emoji:'⏱️',title:'ด่านวัดฝีมือ',rules:['8 เกมย่อย: จังหวะ ความไว สายตา สมอง และความจำ','เกมย่อยละสูงสุด 500 คะแนน']},
   majority:{emoji:'🤝',title:'ทายใจเพื่อน',rules:['เลือกคำตอบที่คิดว่าเพื่อนส่วนใหญ่จะเลือก','อยู่ฝั่งเสียงข้างมาก = ได้คะแนน']},
 };
-const DUR = {quiz:15000, who:25000, timing:[12000,TAP_SECS*1000+2500], majority:15000};
-const durOf=(g,r)=>g==='timing'?DUR.timing[r]:DUR[g];
-const roundsOf=(g,S)=>g==='quiz'?QUIZ.length:g==='majority'?MAJ.length:g==='timing'?2:((S.data&&S.data.order)||[]).length;
+const DUR = {quiz:15000, who:25000, majority:15000};
+const durOf=(g,r)=>g==='timing'?TM[r].play+3000:DUR[g];
+const roundsOf=(g,S)=>g==='quiz'?QUIZ.length:g==='majority'?MAJ.length:g==='timing'?TM.length:((S.data&&S.data.order)||[]).length;
 const ansGame=g=>g==='who'?'whoq':g;
 
 /* ===================================================================== */
@@ -126,6 +146,17 @@ const totals=()=>{const m={};players.forEach(p=>m[p.id]=0);PTS.forEach(r=>{if(r.
 const ranking=()=>{const t=totals();return players.map(p=>({...p,total:t[p.id]||0})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name))};
 const nameOf=id=>(players.find(p=>p.id===id)||{name:'?'}).name;
 const sec=ms=>(ms/1000).toFixed(2);
+// คืน [ค่าสำหรับเรียงอันดับ (น้อย=ดี), ข้อความ]
+function tmResult(r,a){
+  const v=a.value.v;
+  if(r===0)return [Math.abs(a.ms-TARGET),(a.ms>=TARGET?'+':'-')+sec(Math.abs(a.ms-TARGET))+' วิ'];
+  if(r===1)return [-v,v+' ครั้ง'];
+  if(r===2)return v==null?[1e9,'กดก่อนไฟเขียว']:[v,(v/1000).toFixed(3)+' วิ'];
+  if(r===3)return [v,v<1?'ตรงกลางเป๊ะ':'ห่างกลาง '+Math.round(v*2)+'%'];
+  if(r===4)return v==null?[1e9-(a.value.done||0),'ถึงเลข '+(a.value.done||0)]:[v,sec(v)+' วิ'];
+  if(r===5||r===6)return [-v,v+' แต้ม'];
+  return [-v,'จำได้ '+v+' สี'];
+}
 
 /* ---------- scoring (ใช้ร่วมกัน: host เป็นคนคำนวณแล้วเขียนลง points) ---------- */
 function scoreRound(g,r,ans,S){
@@ -137,8 +168,15 @@ function scoreRound(g,r,ans,S){
     const c=[0,0,0,0];ans.forEach(a=>c[a.value.i]++);const mx=Math.max(...c);
     if(mx>0)ans.forEach(a=>{if(c[a.value.i]===mx)out[a.player_id]=500});
   }else if(g==='timing'){
-    if(r===0)ans.forEach(a=>{out[a.player_id]=Math.max(0,Math.round(1000-Math.abs(a.ms-TARGET)/3))});
-    else{const mx=Math.max(1,...ans.map(a=>a.value.taps||0));ans.forEach(a=>{out[a.player_id]=Math.round(1000*(a.value.taps||0)/mx)})}
+    const vals=ans.map(a=>a.value.v).filter(v=>v!=null);
+    const mx=Math.max(0,...vals),mn=Math.min(...vals);
+    ans.forEach(a=>{const v=a.value.v;let p=0;
+      if(r===0)p=500-Math.abs(a.ms-TARGET)/6;
+      else if(v==null)p=r===4?6*(a.value.done||0):0;
+      else if(r===2||r===4)p=500*mn/Math.max(1,v);
+      else if(r===3)p=500*(1-v/50);
+      else p=mx>0?500*v/mx:0;
+      out[a.player_id]=Math.max(0,Math.round(p))});
   }else if(g==='who'){
     const au=S.data.order[r].pid;let wrong=0;
     players.forEach(p=>{if(p.id===au)return;const a=by[p.id];
@@ -203,8 +241,8 @@ function hostTick(){
   const b=$('#tb');if(b)b.style.width=Math.max(0,100*(1-el/d))+'%';
   if(S.game==='timing'){
     const bc=$('#bc');if(bc){
-      if(S.round===0){const left=Math.max(0,TARGET-el);bc.textContent=el>=HIDE_AT?'?.??':(left/1000).toFixed(2)}
-      else{bc.textContent=Math.max(0,TAP_SECS-el/1000).toFixed(1)}
+      if(S.round===0)bc.textContent=el>=HIDE_AT?'?.??':(Math.max(0,TARGET-el)/1000).toFixed(2);
+      else bc.textContent=Math.ceil(Math.max(0,TM[S.round].play-el)/1000);
     }
   }
   const need=players.length-(S.game==='who'?1:0);
@@ -322,16 +360,11 @@ function whoView(el){
     <div class="sub">ทายถูก ${right.length} คน${right.length?': '+esc(right.join(', ')):''}</div>`,hd);
 }
 function timingView(el){
-  const hd=S.round===0?'จับจังหวะ':'รัวแตะ';
-  if(S.step==='ready'){
-    return el.innerHTML=frame(S.round===0?`<h1>⏱️ กดให้ตรง ${TARGET/1000}.00 วินาที</h1><div class="sub">นาฬิกาจะเริ่มนับถอยหลัง แล้วตัวเลขจะหายไปที่ ${(TARGET-HIDE_AT)/1000} วิสุดท้าย — ใช้ความรู้สึกล้วน ๆ!</div>`
-      :`<h1>👆 รัวแตะ ${TAP_SECS} วินาที!</h1><div class="sub">แตะปุ่มบนมือถือให้ได้มากที่สุด</div>`,hd);
-  }
-  if(S.step==='q'){el.innerHTML=frame(`${tbar}<div class="big-count" id="bc">${S.round===0?(TARGET/1000).toFixed(2):TAP_SECS.toFixed(1)}</div>${cntEl}`,hd);return updateHost()}
-  let rows;
-  if(S.round===0)rows=ANS.map(a=>({n:nameOf(a.player_id),v:Math.abs(a.ms-TARGET),t:(a.ms>=TARGET?'+':'-')+sec(Math.abs(a.ms-TARGET))+' วิ'})).sort((a,b)=>a.v-b.v);
-  else rows=ANS.map(a=>({n:nameOf(a.player_id),v:-(a.value.taps||0),t:(a.value.taps||0)+' ครั้ง'})).sort((a,b)=>a.v-b.v);
-  el.innerHTML=frame(`<h1>${S.round===0?'ใกล้ '+TARGET/1000+'.00 มากที่สุด':'รัวแตะเก่งที่สุด'}</h1><div class="lb">${rows.slice(0,8).map((r,i)=>`<div class="row" style="grid-template-columns:3vw 1fr 14vw"><span>${i+1}</span><span>${esc(r.n)}</span><span class="v">${r.t}</span></div>`).join('')||'<div class="sub">ไม่มีใครส่งผล</div>'}</div>`,hd);
+  const m=TM[S.round],hd=`ด่าน ${S.round+1}/${TM.length}`;
+  if(S.step==='ready')return el.innerHTML=frame(`<h1>${m.e} ${esc(m.n)}</h1><div class="sub">${esc(m.d)}</div>`,hd);
+  if(S.step==='q'){el.innerHTML=frame(`${tbar}<div class="sub">${m.e} ${esc(m.n)}</div><div class="big-count" id="bc">${S.round===0?'7.00':m.play/1000}</div>${cntEl}`,hd);return updateHost()}
+  const rows=ANS.map(a=>{const [k,t]=tmResult(S.round,a);return {n:nameOf(a.player_id),k,t}}).sort((a,b)=>a.k-b.k);
+  el.innerHTML=frame(`<h1>${m.e} ${esc(m.n)}</h1><div class="lb">${rows.slice(0,8).map((r,i)=>`<div class="row" style="grid-template-columns:3vw 1fr 22vw"><span>${i+1}</span><span>${esc(r.n)}</span><span class="v">${r.t}</span></div>`).join('')||'<div class="sub">ไม่มีใครส่งผล</div>'}</div>`,hd);
 }
 function majView(el){
   const Q=MAJ[S.round],hd=`ข้อ ${S.round+1}/${MAJ.length}`;
@@ -419,7 +452,9 @@ function pframe(inner){
   return `<div class="p"><div class="top"><span>${esc(me.name)}</span><span class="pts">${myTotal()} แต้ม · อันดับ ${myRank()}/${players.length}</span></div><div class="body">${inner}</div></div>`;
 }
 window.leaveRoom=()=>{ls('me',null);location.href=location.pathname};
-function stopLoop(){if(loopT){clearInterval(loopT);loopT=null}}
+let waits=[];
+function stopLoop(){if(loopT){clearInterval(loopT);loopT=null}waits.forEach(clearTimeout);waits=[]}
+const later=(f,ms)=>waits.push(setTimeout(f,ms));
 function renderPlayer(){
   stopLoop();
   const el=$('#app'),g=S.game,r=S.round||0;
@@ -489,29 +524,89 @@ function pWho(el,r){
 window.sendFact=async()=>{const t=$('#wt').value.trim();if(!t)return;await submit('who',0,{text:t},null,true);renderPlayer()};
 window.wg=async id=>{await submit('whoq',S.round,{guess:id},Date.now()-lt0);renderPlayer()};
 function pTiming(el,r){
-  const k='timing|'+r;
-  if(S.step==='ready')return el.innerHTML=pframe(r===0?`<div class="big">⏱️</div><div class="mid">เตรียมกดให้ตรง <b class="pts">${TARGET/1000}.00</b> วินาที<br>ตัวเลขจะหายกลางทาง ใช้จังหวะในใจ!</div>`:`<div class="big">👆</div><div class="mid">เตรียมรัวแตะ ${TAP_SECS} วินาที!</div>`);
+  const k='timing|'+r,m=TM[r];
+  if(S.step==='ready')return el.innerHTML=pframe(`<div class="big">${m.e}</div><h1 style="text-align:center">${esc(m.n)}</h1><div class="mid">${esc(m.d)}</div><div class="mid mute">ด่าน ${r+1}/${TM.length}</div>`);
   if(S.step==='q'){
     if(myAns[k])return el.innerHTML=pframe('<div class="big">✔</div><div class="mid">ส่งผลแล้ว<br>รอเพื่อน ๆ นะ</div>');
-    if(r===0){
-      el.innerHTML=pframe(`<div class="big" id="pc">${(TARGET/1000).toFixed(2)}</div><button class="timebtn" id="tbn">กด!</button>`);
-      $('#tbn').onpointerdown=async()=>{const ms=Date.now()-lt0;stopLoop();await submit('timing',0,{},ms);renderPlayer()};
-      loopT=setInterval(()=>{const e=Date.now()-lt0,pc=$('#pc');if(pc)pc.textContent=e>=HIDE_AT?'?.??':Math.max(0,(TARGET-e)/1000).toFixed(2)},40);
-    }else{
-      let taps=0;
-      el.innerHTML=pframe(`<div class="big" id="pc">0</div><div class="mid mute" id="pt">${TAP_SECS}.0 วิ</div><button class="tapbtn" id="tbn">แตะ!</button>`);
-      $('#tbn').onpointerdown=e=>{e.preventDefault();if(Date.now()-lt0<TAP_SECS*1000){taps++;$('#pc').textContent=taps}};
-      loopT=setInterval(async()=>{const left=TAP_SECS*1000-(Date.now()-lt0);const pt=$('#pt');if(pt)pt.textContent=Math.max(0,left/1000).toFixed(1)+' วิ';
-        if(left<=0){stopLoop();await submit('timing',1,{taps},TAP_SECS*1000);renderPlayer()}},50);
-    }
-    return;
+    if(Date.now()-lt0>m.play+1500)return el.innerHTML=pframe('<div class="big">⌛</div><div class="mid">หมดเวลาแล้ว</div>');
+    return PLAY[r](el,m);
   }
   getMy('timing',r).then(a=>{
     if(!a)return el.innerHTML=pframe(revBox(false,'ไม่ได้ส่งผล','timing',r));
-    const t=r===0?`คุณกดที่ ${sec(a.ms)} วิ (คลาดเคลื่อน ${sec(Math.abs(a.ms-TARGET))} วิ)`:`คุณแตะได้ ${a.value.taps} ครั้ง`;
+    const t=r===0?`คุณกดที่ ${sec(a.ms)} วิ (คลาดเคลื่อน ${sec(Math.abs(a.ms-TARGET))} วิ)`:tmResult(r,a)[1];
     el.innerHTML=pframe(revBox(gained('timing',r)>0,t,'timing',r));
   });
 }
+async function tmSend(r,value,ms){
+  if(S.game!=='timing'||S.round!==r||S.step!=='q'||myAns['timing|'+r])return;
+  stopLoop();await submit('timing',r,value,ms??Date.now()-lt0);renderPlayer();
+}
+// แสดงเวลาที่เหลือ แล้วเรียก end เมื่อหมดเวลา
+function countdown(play,end){
+  loopT=setInterval(()=>{const left=play-(Date.now()-lt0),x=$('#pt');if(x)x.textContent=Math.ceil(Math.max(0,left)/1000)+' วิ';if(left<=0){clearInterval(loopT);end()}},50);
+}
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const press=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.onpointerdown=e=>{e.preventDefault();f(b)});
+const PLAY=[
+ el=>{ // 7.00
+  el.innerHTML=pframe(`<div class="big" id="pc">7.00</div><button class="timebtn" id="tbn">กด!</button>`);
+  press('#tbn',()=>tmSend(0,{},Date.now()-lt0));
+  loopT=setInterval(()=>{const e=Date.now()-lt0,pc=$('#pc');if(pc)pc.textContent=e>=HIDE_AT?'?.??':Math.max(0,(TARGET-e)/1000).toFixed(2)},40);
+ },
+ (el,m)=>{ // รัวแตะ
+  let n=0;
+  el.innerHTML=pframe(`<div class="big" id="pc">0</div><div class="mid mute" id="pt"></div><button class="tapbtn" id="tbn">แตะ!</button>`);
+  press('#tbn',()=>{if(Date.now()-lt0<m.play)$('#pc').textContent=++n});
+  countdown(m.play,()=>tmSend(1,{v:n}));
+ },
+ el=>{ // ไฟเขียว
+  let go=0;
+  el.innerHTML=pframe(`<div class="mid" id="pc">รอไฟเขียว…</div><button class="tapbtn" id="tbn" style="background:var(--c0)">✋ อย่าเพิ่งกด</button>`);
+  press('#tbn',()=>tmSend(2,{v:go?Date.now()-go:null}));
+  later(()=>{const b=$('#tbn');if(!b)return;go=Date.now();b.style.background='var(--c3)';b.textContent='กดเลย!';$('#pc').textContent='ไปปป!'},2000+rnd(3500));
+ },
+ el=>{ // หยุดตรงกลาง
+  const t0=Date.now();let x=0;
+  el.innerHTML=pframe(`<div class="mid">กดหยุดให้เข็มอยู่ตรงกลาง</div><div class="track"><s></s><i id="nd"></i></div><button class="pbtn" id="tbn" style="height:30vh">หยุด!</button>`);
+  press('#tbn',()=>tmSend(3,{v:Math.abs(x-50)}));
+  loopT=setInterval(()=>{const p=((Date.now()-t0)%1800)/900;x=100*(p<1?p:2-p);const n=$('#nd');if(n)n.style.left=x+'%'},16);
+ },
+ (el,m)=>{ // 1-16
+  let want=1;const start=Date.now();
+  el.innerHTML=pframe(`<div class="mid">ต่อไป: <b class="pts" id="pc">1</b> · <span id="pt"></span></div><div class="nums">${shuffle([...Array(16)].map((_,i)=>i+1)).map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`);
+  press('.nums button',b=>{if(+b.dataset.n!==want)return;b.style.visibility='hidden';want++;if(want>16)tmSend(4,{v:Date.now()-start,done:16});else $('#pc').textContent=want});
+  countdown(m.play,()=>tmSend(4,{v:null,done:want-1}));
+ },
+ (el,m)=>{ // สีหลอกตา
+  const C=[['แดง','#ef4444'],['น้ำเงิน','#3b82f6'],['เหลือง','#facc15'],['เขียว','#22c55e']];let score=0,ink=0;
+  el.innerHTML=pframe(`<div class="mid mute">เลือกสีของตัวอักษร · <span id="pt"></span></div><div class="big" id="wd"></div><div class="names">${C.map((c,i)=>`<button class="nm" data-i="${i}">${c[0]}</button>`).join('')}</div><div class="mid">คะแนน <b id="pc">0</b></div>`);
+  const nextQ=()=>{ink=rnd(4);const w=Math.random()<.25?ink:(ink+1+rnd(3))%4;$('#wd').textContent=C[w][0];$('#wd').style.color=C[ink][1]};
+  press('.names button',b=>{score=Math.max(0,score+(+b.dataset.i===ink?1:-1));$('#pc').textContent=score;nextQ()});
+  nextQ();countdown(m.play,()=>tmSend(5,{v:score}));
+ },
+ (el,m)=>{ // คิดเลข
+  let score=0,ans=0;
+  el.innerHTML=pframe(`<div class="mid mute" id="pt"></div><div class="big" id="wd"></div><div class="names" id="ch"></div><div class="mid">คะแนน <b id="pc">0</b></div>`);
+  const nextQ=()=>{let a=2+rnd(18),b=2+rnd(18),op=['+','−','×'][rnd(3)];
+    if(op==='×'){a=2+rnd(8);b=2+rnd(8)}else if(op==='−'&&b>a)[a,b]=[b,a];
+    ans=op==='+'?a+b:op==='−'?a-b:a*b;$('#wd').textContent=`${a} ${op} ${b}`;
+    const set=new Set([ans]);while(set.size<4){const d=ans+rnd(11)-5;if(d>=0)set.add(d)}
+    $('#ch').innerHTML=shuffle([...set]).map(v=>`<button class="nm" data-v="${v}">${v}</button>`).join('');
+    press('#ch button',x=>{score=Math.max(0,score+(+x.dataset.v===ans?1:-1));$('#pc').textContent=score;nextQ()})};
+  nextQ();countdown(m.play,()=>tmSend(6,{v:score}));
+ },
+ (el,m)=>{ // จำลำดับสี
+  const seq=[rnd(4),rnd(4)];let pos=0,best=0,open=false;
+  el.innerHTML=pframe(`<div class="mid" id="wd">ดูให้ดี…</div><div class="pads">${[0,1,2,3].map(i=>`<button class="c${i}" data-i="${i}">${SHAPES[i]}</button>`).join('')}</div><div class="mid mute">จำได้ <b id="pc">0</b> สี · <span id="pt"></span></div>`);
+  const flash=i=>{const b=document.querySelectorAll('.pads button')[i];if(!b)return;b.classList.add('on');later(()=>b.classList.remove('on'),350)};
+  const show=()=>{open=false;pos=0;$('#wd').textContent='ดูให้ดี…';seq.forEach((c,j)=>later(()=>flash(c),600+j*550));later(()=>{open=true;$('#wd').textContent='ตาคุณแล้ว!'},600+seq.length*550)};
+  press('.pads button',b=>{if(!open)return;const i=+b.dataset.i;flash(i);
+    if(i!==seq[pos])return tmSend(7,{v:best});
+    if(++pos===seq.length){best=seq.length;$('#pc').textContent=best;seq.push(rnd(4));open=false;$('#wd').textContent='ถูกต้อง! 👍';later(show,400)}});
+  show();countdown(m.play,()=>tmSend(7,{v:best}));
+ },
+];
 
 /* ---------- boot ---------- */
 if(location.hash==='#host')hostStart();else playerStart();
